@@ -1,6 +1,6 @@
 # 🏭 Industrial Digital Twin Platform
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg)](https://github.com/shankysingh3/industrial-digital-twin-platform/blob/main/LICENSE)
 [![Docker](https://img.shields.io/badge/Docker-Enabled-blue.svg)](https://www.docker.com/)
 [![Microservices](https://img.shields.io/badge/Architecture-Microservices-green.svg)](https://microservices.io/)
 [![React](https://img.shields.io/badge/Frontend-React-blue.svg)](https://reactjs.org/)
@@ -51,7 +51,7 @@ The platform uses a microservices architecture with Docker containers for all se
 
 ```bash
 # Clone and setup the development environment
-git clone https://github.com/your-username/industrial-digital-twin-platform.git
+git clone https://github.com/shankysingh3/industrial-digital-twin-platform.git
 cd industrial-digital-twin-platform
 ./scripts/setup-dev.sh
 ./scripts/start-dev.sh
@@ -61,7 +61,7 @@ cd industrial-digital-twin-platform
 
 1. **Clone the repository:**
 ```bash
-git clone https://github.com/your-username/industrial-digital-twin-platform.git
+git clone https://github.com/shankysingh3/industrial-digital-twin-platform.git
 cd industrial-digital-twin-platform
 ```
 
@@ -314,12 +314,12 @@ docker system prune -a
 
 ### Getting Help
 - 📖 [Documentation](./docs/)
-- 🐛 [Issue Tracker](https://github.com/your-username/industrial-digital-twin-platform/issues)
-- 💬 [Discussions](https://github.com/your-username/industrial-digital-twin-platform/discussions)
+- 🐛 [Issue Tracker](https://github.com/shankysingh3/industrial-digital-twin-platform/issues)
+- 💬 [Discussions](https://github.com/shankysingh3/industrial-digital-twin-platform/discussions)
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under a Proprietary License - see the [LICENSE](LICENSE) file for details. Commercial use requires a separate license.
 
 ## 🙏 Acknowledgments
 
