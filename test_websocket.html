@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebSocket Test</title>
+</head>
+<body>
+    <h1>WebSocket Connection Test</h1>
+    <div>
+        <p>Status: <span id="status">Disconnected</span></p>
+        <button onclick="connect()">Connect</button>
+        <button onclick="disconnect()">Disconnect</button>
+        <button onclick="subscribe()">Subscribe to UNIT_001</button>
+    </div>
+    <div>
+        <h3>Messages:</h3>
+        <div id="messages"></div>
+    </div>
+
+    <script>
+        let ws = null;
+        const statusEl = document.getElementById('status');
+        const messagesEl = document.getElementById('messages');
+
+        function connect() {
+            if (ws) {
+                ws.close();
+            }
+
+            ws = new WebSocket('ws://localhost:8015/ws/test_user');
+            
+            ws.onopen = function() {
+                statusEl.textContent = 'Connected';
+                statusEl.style.color = 'green';
+                addMessage('Connected to WebSocket');
+            };
+
+            ws.onmessage = function(event) {
+                const message = JSON.parse(event.data);
+                addMessage('Received: ' + JSON.stringify(message, null, 2));
+            };
+
+            ws.onclose = function(event) {
+                statusEl.textContent = 'Disconnected';
+                statusEl.style.color = 'red';
+                addMessage('Disconnected: ' + event.code + ' ' + event.reason);
+            };
+
+            ws.onerror = function(error) {
+                addMessage('Error: ' + JSON.stringify(error));
+            };
+        }
+
+        function disconnect() {
+            if (ws) {
+                ws.close();
+                ws = null;
+            }
+        }
+
+        function subscribe() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({
+                    type: 'subscribe',
+                    channel: 'asset:UNIT_001'
+                }));
+                addMessage('Sent subscription request for asset:UNIT_001');
+            } else {
+                addMessage('WebSocket not connected');
+            }
+        }
+
+        function addMessage(message) {
+            const div = document.createElement('div');
+            div.innerHTML = '<pre>' + new Date().toLocaleTimeString() + ': ' + message + '</pre>';
+            messagesEl.appendChild(div);
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+
+        // Auto-connect on page load
+        connect();
+    </script>
+</body>
+</html>

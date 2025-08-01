@@ -1,0 +1,2 @@
+postgres:5432:digital_twin:dtuser:dtpassword
+postgres:5432:*:dtuser:dtpassword
