@@ -1,0 +1,81 @@
+name: 📦 Dependency Updates
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'  # Every Monday at 6 AM UTC
+  workflow_dispatch:
+
+jobs:
+  update-python-deps:
+    name: 🐍 Update Python Dependencies
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        service: [api-gateway, asset-service, alert-service, data-ingestion, ml-service, notification-service, websocket-service, configuration-service]
+
+    steps:
+    - name: 📥 Checkout code
+      uses: actions/checkout@v4
+
+    - name: 🐍 Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: 📦 Install pip-tools
+      run: pip install pip-tools
+
+    - name: 🔄 Update requirements
+      working-directory: services/${{ matrix.service }}
+      run: |
+        pip-compile --upgrade requirements.in || pip-compile --upgrade requirements.txt
+
+    - name: 📤 Create Pull Request
+      uses: peter-evans/create-pull-request@v5
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+        commit-message: "⬆️ Update Python dependencies for ${{ matrix.service }}"
+        title: "⬆️ Update Python dependencies for ${{ matrix.service }}"
+        body: |
+          🤖 Automated dependency update for **${{ matrix.service }}**
+          
+          This PR updates Python dependencies to their latest compatible versions.
+          
+          Please review the changes and test thoroughly before merging.
+        branch: update-deps-${{ matrix.service }}
+        delete-branch: true
+
+  update-node-deps:
+    name: 📦 Update Node.js Dependencies
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: 📥 Checkout code
+      uses: actions/checkout@v4
+
+    - name: 🔧 Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+
+    - name: 🔄 Update dependencies
+      working-directory: services/frontend
+      run: |
+        npm update
+        npm audit fix --force || true
+
+    - name: 📤 Create Pull Request
+      uses: peter-evans/create-pull-request@v5
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+        commit-message: "⬆️ Update Node.js dependencies for frontend"
+        title: "⬆️ Update Node.js dependencies for frontend"
+        body: |
+          🤖 Automated dependency update for **frontend**
+          
+          This PR updates Node.js dependencies to their latest compatible versions.
+          
+          Please review the changes and test thoroughly before merging.
+        branch: update-deps-frontend
+        delete-branch: true
