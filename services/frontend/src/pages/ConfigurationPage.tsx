@@ -86,6 +86,79 @@ function TabPanel(props: TabPanelProps) {
   );
 }
 
+// Generate hierarchy levels based on industry template
+const generateHierarchyLevels = (templateId: string): HierarchyDefinition[] => {
+  const templateConfigs = {
+    oil_gas: [
+      { level: 1, name: 'Enterprise', code: 'ENT', description: 'Top-level enterprise organization' },
+      { level: 2, name: 'Business Unit', code: 'BU', description: 'Business unit or division' },
+      { level: 3, name: 'Site', code: 'SITE', description: 'Physical site location' },
+      { level: 4, name: 'Area', code: 'AREA', description: 'Process area or facility' },
+      { level: 5, name: 'Process Unit', code: 'UNIT', description: 'Process unit or plant' },
+      { level: 6, name: 'Equipment', code: 'EQUIP', description: 'Equipment item' },
+      { level: 7, name: 'Component', code: 'COMP', description: 'Equipment component' },
+      { level: 8, name: 'Instrument', code: 'INST', description: 'Instrument or measurement point' }
+    ],
+    telecommunications: [
+      { level: 1, name: 'Network', code: 'NET', description: 'Network infrastructure' },
+      { level: 2, name: 'Region', code: 'REG', description: 'Regional network area' },
+      { level: 3, name: 'Site', code: 'SITE', description: 'Network site or facility' },
+      { level: 4, name: 'System', code: 'SYS', description: 'Network system' },
+      { level: 5, name: 'Equipment', code: 'EQUIP', description: 'Network equipment' },
+      { level: 6, name: 'Component', code: 'COMP', description: 'Equipment component' }
+    ],
+    manufacturing: [
+      { level: 1, name: 'Enterprise', code: 'ENT', description: 'Manufacturing enterprise' },
+      { level: 2, name: 'Plant', code: 'PLANT', description: 'Manufacturing plant' },
+      { level: 3, name: 'Line', code: 'LINE', description: 'Production line' },
+      { level: 4, name: 'Station', code: 'STN', description: 'Work station' },
+      { level: 5, name: 'Equipment', code: 'EQUIP', description: 'Manufacturing equipment' },
+      { level: 6, name: 'Component', code: 'COMP', description: 'Equipment component' },
+      { level: 7, name: 'Sensor', code: 'SENS', description: 'Sensor or measurement device' }
+    ],
+    power_utilities: [
+      { level: 1, name: 'Grid', code: 'GRID', description: 'Power grid system' },
+      { level: 2, name: 'Substation', code: 'SUB', description: 'Electrical substation' },
+      { level: 3, name: 'Feeder', code: 'FEED', description: 'Power feeder line' },
+      { level: 4, name: 'Equipment', code: 'EQUIP', description: 'Power equipment' },
+      { level: 5, name: 'Component', code: 'COMP', description: 'Equipment component' },
+      { level: 6, name: 'Sensor', code: 'SENS', description: 'Monitoring sensor' }
+    ],
+    mining: [
+      { level: 1, name: 'Enterprise', code: 'ENT', description: 'Mining enterprise' },
+      { level: 2, name: 'Mine Site', code: 'MINE', description: 'Mining site location' },
+      { level: 3, name: 'Area', code: 'AREA', description: 'Mining area or pit' },
+      { level: 4, name: 'Process', code: 'PROC', description: 'Mining process' },
+      { level: 5, name: 'Equipment', code: 'EQUIP', description: 'Mining equipment' },
+      { level: 6, name: 'Component', code: 'COMP', description: 'Equipment component' },
+      { level: 7, name: 'Instrument', code: 'INST', description: 'Monitoring instrument' }
+    ],
+    water_treatment: [
+      { level: 1, name: 'System', code: 'SYS', description: 'Water treatment system' },
+      { level: 2, name: 'Plant', code: 'PLANT', description: 'Treatment plant' },
+      { level: 3, name: 'Process', code: 'PROC', description: 'Treatment process' },
+      { level: 4, name: 'Equipment', code: 'EQUIP', description: 'Treatment equipment' },
+      { level: 5, name: 'Component', code: 'COMP', description: 'Equipment component' },
+      { level: 6, name: 'Sensor', code: 'SENS', description: 'Monitoring sensor' }
+    ]
+  };
+
+  const config = templateConfigs[templateId as keyof typeof templateConfigs] || templateConfigs.oil_gas;
+  const currentTime = new Date().toISOString();
+  
+  return config.map((level, index) => ({
+    id: index + 1,
+    tenant_id: 'default',
+    level_number: level.level,
+    level_name: level.name,
+    level_code: level.code,
+    level_description: level.description,
+    is_required: level.level <= 4, // First 4 levels are usually required
+    created_at: currentTime,
+    updated_at: currentTime
+  }));
+};
+
 const ConfigurationPage: React.FC = () => {
   const [tabValue, setTabValue] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -593,9 +666,11 @@ const ConfigurationPage: React.FC = () => {
                     <IndustryIcon color="primary" />
                     Current Industry
                   </Typography>
-                  <Typography variant="h4" color="primary.main">Oil & Gas</Typography>
+                  <Typography variant="h4" color="primary.main">
+                    {industryTemplates.find(t => t.id === currentIndustryTemplate)?.name || 'Oil & Gas'}
+                  </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    8-Level Hierarchy Template
+                    {industryTemplates.find(t => t.id === currentIndustryTemplate)?.levels || 8}-Level Hierarchy Template
                   </Typography>
                 </CardContent>
               </Card>
@@ -608,9 +683,11 @@ const ConfigurationPage: React.FC = () => {
                     <HierarchyIcon color="success" />
                     Hierarchy Levels
                   </Typography>
-                  <Typography variant="h4" color="success.main">8</Typography>
+                  <Typography variant="h4" color="success.main">
+                    {industryTemplates.find(t => t.id === currentIndustryTemplate)?.levels || 8}
+                  </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Enterprise → Facility → Equipment
+                    {industryTemplates.find(t => t.id === currentIndustryTemplate)?.hierarchy || 'Enterprise → Facility → Equipment'}
                   </Typography>
                 </CardContent>
               </Card>
@@ -1360,13 +1437,15 @@ const ConfigurationPage: React.FC = () => {
               const templateData = industryTemplates.find(t => t.id === selectedTemplate);
               if (templateData) {
                 setCurrentIndustryTemplate(selectedTemplate);
-                // Force re-render of hierarchy data
-                setHierarchyLevels(prev => [...prev]);
+                
+                // Generate hierarchy levels based on selected template
+                const templateHierarchyLevels = generateHierarchyLevels(selectedTemplate);
+                setHierarchyLevels(templateHierarchyLevels);
               }
               
               setSnackbar({ 
                 open: true, 
-                message: `${selectedTemplate.replace('_', ' ').toUpperCase()} industry template applied successfully!`, 
+                message: `${templateData?.name || selectedTemplate.replace('_', ' ').toUpperCase()} industry template applied successfully!`, 
                 severity: 'success' 
               });
               setOpenDialog(false);
